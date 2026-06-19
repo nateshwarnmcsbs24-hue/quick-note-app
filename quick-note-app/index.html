@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Note App</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .container {
+            width: 650px;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a5568;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 1px solid #d6dbe3;
+            border-radius: 12px;
+            font-size: 16px;
+            resize: none;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #7aa7ff;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            background: #7aa7ff;
+            color: white;
+        }
+
+        button:hover {
+            background: #5d8df0;
+        }
+
+        h2 {
+            color: #4a5568;
+            margin-top: 30px;
+        }
+
+        .note-card {
+            background: #eef4ff;
+            padding: 15px;
+            margin-top: 12px;
+            border-left: 5px solid #7aa7ff;
+            border-radius: 12px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Quick Note App</h1>
+
+    <textarea id="noteInput" placeholder="Write your note here..."></textarea>
+    <br>
+    <button onclick="saveNote()">Save Note</button>
+
+    <h2>Saved Notes</h2>
+    <div id="notes"></div>
+</div>
+
+<script>
+async function loadNotes() {
+    const res = await fetch('/notes');
+    const notes = await res.json();
+
+    let html = "";
+    notes.forEach(note => {
+        html += `<div class="note-card">${note.content}</div>`;
+    });
+
+    document.getElementById("notes").innerHTML = html;
+}
+
+async function saveNote() {
+    const content = document.getElementById("noteInput").value;
+
+    await fetch('/notes', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({content})
+    });
+
+    document.getElementById("noteInput").value = "";
+    loadNotes();
+}
+
+loadNotes();
+</script>
+
+</body>
+</html>
